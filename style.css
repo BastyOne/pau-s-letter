@@ -1,0 +1,888 @@
+/* ==========================================================================
+   DISEÑO DEL SISTEMA & VARIABLES (PREMIUM PALETTE)
+   ========================================================================== */
+:root {
+    /* Paleta Burdeos Profundo (Cuerpo del sobre) */
+    --burgundy-dark: #3a0b10;
+    --burgundy-mid: #58141c;
+    --burgundy-light: #731e28;
+    --burgundy-bright: #8f2935;
+    
+    /* Acentos Metálicos Dorados */
+    --gold-dark: #8c6b2d;
+    --gold-mid: #b89349;
+    --gold-light: #dfbe7a;
+    --gold-bright: #ffe3aa;
+    
+    /* Colores Secundarios & Texturas */
+    --paper-color: #faf6f0;
+    --paper-line: #e3dad0;
+    --shadow-color: rgba(13, 7, 9, 0.45);
+    --ambient-glow: rgba(143, 41, 53, 0.2);
+    
+    /* Fuentes */
+    --font-sans: 'Outfit', sans-serif;
+    --font-serif: 'Playfair Display', serif;
+    --font-hand: 'Dancing Script', cursive;
+
+    /* Dimensiones Base Fluidas (Responsividad Automática) */
+    --envelope-width: min(450px, 88vw);
+    --envelope-height: calc(var(--envelope-width) * 0.66);
+}
+
+/* ==========================================================================
+   RESET & ESTILOS GLOBALES
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: #0d0709;
+    color: #ffffff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ==========================================================================
+   FONDO AMBIENTAL DE LUJO
+   ========================================================================== */
+.ambient-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 50%, #1a080c 0%, #060203 100%);
+    overflow: hidden;
+}
+
+.glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.orb-1 {
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, var(--burgundy-bright) 0%, transparent 70%);
+    top: -10%;
+    left: -10%;
+    animation: floatOrb 18s infinite alternate ease-in-out;
+}
+
+.orb-2 {
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, var(--gold-dark) 0%, transparent 70%);
+    bottom: -15%;
+    right: -10%;
+    animation: floatOrb 22s infinite alternate-reverse ease-in-out;
+}
+
+.orb-3 {
+    width: 40vw;
+    height: 40vw;
+    background: radial-gradient(circle, var(--burgundy-mid) 0%, transparent 70%);
+    top: 30%;
+    left: 40%;
+    animation: floatOrb 15s infinite alternate ease-in-out;
+}
+
+@keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(8%, 10%) scale(1.15); }
+}
+
+/* ==========================================================================
+   CONTENEDOR DE LA APLICACIÓN
+   ========================================================================== */
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 2rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.app-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 40%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.subtitle {
+    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* ==========================================================================
+   ESCENA 3D & WRAPPER DEL SOBRE
+   ========================================================================== */
+.scene {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto 0;
+    perspective: 1500px; /* Perspectiva tridimensional */
+}
+
+.envelope-wrapper {
+    position: relative;
+    width: var(--envelope-width);
+    height: var(--envelope-height);
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Efecto hover suave cuando está cerrado */
+.envelope-wrapper:not(.is-open):hover {
+    transform: translateY(-8px) rotateX(10deg);
+}
+
+.envelope-wrapper:not(.is-open):hover .envelope {
+    box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.6), 
+        0 1px 15px var(--ambient-glow);
+}
+
+/* ==========================================================================
+   EL SOBRE (CONTENEDOR DE CAPAS)
+   ========================================================================== */
+.envelope {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    background-color: var(--burgundy-dark);
+    border-radius: 8px;
+    box-shadow: 0 15px 40px var(--shadow-color);
+    transition: box-shadow 0.6s ease;
+}
+
+/* Capa Trasera Interna (Lo que se ve detrás de la carta al abrir) */
+.envelope-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-color: var(--burgundy-dark);
+    border-radius: 8px;
+    z-index: 1;
+    overflow: hidden;
+}
+
+/* Sutil patrón decorativo interno */
+.envelope-back::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(var(--burgundy-mid) 1px, transparent 1px);
+    background-size: 16px 16px;
+    opacity: 0.4;
+}
+
+/* ==========================================================================
+   LA CARTA (DESLIZANTE E INTERACTIVA)
+   ========================================================================== */
+.letter {
+    position: absolute;
+    bottom: 12px;
+    left: 15px;
+    width: calc(100% - 30px);
+    height: 90%;
+    background-color: var(--paper-color);
+    border-radius: 6px;
+    z-index: 2; /* Inicialmente oculta entre back y front */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    
+    /* Configuración de transición secuencial */
+    transform: translateY(0) scale(0.97);
+    transition: 
+        transform 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0s, 
+        z-index 0s ease 0.4s, 
+        box-shadow 0.6s ease;
+}
+
+.letter-paper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 2.2rem 2rem 2rem 2rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Barra de scroll estilizada para la carta */
+.letter-paper::-webkit-scrollbar {
+    width: 4px;
+}
+.letter-paper::-webkit-scrollbar-track {
+    background: transparent;
+}
+.letter-paper::-webkit-scrollbar-thumb {
+    background: var(--paper-line);
+    border-radius: 2px;
+}
+
+/* Decoración con un fino borde interno dorado */
+.paper-border {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    border: 1px solid var(--gold-light);
+    border-radius: 4px;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Estilos de Texto del Mensaje */
+.letter-content {
+    color: #2c2520;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.letter-date {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-dark);
+    font-weight: 600;
+}
+
+.letter-greeting {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+    font-weight: 700;
+    color: var(--burgundy-dark);
+    margin-bottom: 0.25rem;
+}
+
+.letter-text {
+    font-family: var(--font-hand);
+    font-size: clamp(1.05rem, 3.8vw, 1.35rem);
+    line-height: 1.5;
+    font-weight: 500;
+    text-align: justify;
+    word-break: break-word;
+}
+
+.letter-signature {
+    margin-top: 1.5rem;
+    align-self: flex-end;
+    text-align: right;
+}
+
+.signature-valediction {
+    font-size: 0.9rem;
+    color: #6e655d;
+    font-style: italic;
+}
+
+.signature-name {
+    font-family: var(--font-hand);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--burgundy-mid);
+    margin-top: 0.15rem;
+}
+
+/* Código formateado dentro de la carta */
+.letter-text code {
+    font-family: monospace;
+    background-color: rgba(0, 0, 0, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--burgundy-light);
+}
+
+/* Botón de Cierre de la Carta */
+.btn-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.04);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6e655d;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.8);
+    transition: 
+        opacity 0.4s ease, 
+        visibility 0.4s ease, 
+        transform 0.4s ease, 
+        background-color 0.2s ease, 
+        color 0.2s ease;
+    z-index: 100;
+}
+
+.btn-close:hover {
+    background-color: var(--burgundy-mid);
+    color: #ffffff;
+    transform: scale(1);
+}
+
+.btn-close svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ==========================================================================
+   CAPAS FRONTALES DEL SOBRE (BOLSILLO)
+   ========================================================================== */
+.envelope-left,
+.envelope-right,
+.envelope-bottom {
+    position: absolute;
+    bottom: 0;
+    height: 100%;
+    width: 100%;
+    filter: drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.15));
+}
+
+.envelope-left {
+    left: 0;
+    background-color: var(--burgundy-light);
+    clip-path: polygon(0 0, 50% 50%, 0 100%);
+    z-index: 3;
+}
+
+.envelope-right {
+    right: 0;
+    background-color: var(--burgundy-light);
+    clip-path: polygon(100% 0, 50% 50%, 100% 100%);
+    z-index: 3;
+}
+
+.envelope-bottom {
+    left: 0;
+    background-color: var(--burgundy-bright);
+    clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    z-index: 4;
+}
+
+/* Sombras y acabados de bordes de bolsillo */
+.envelope-bottom::after {
+    content: '';
+    position: absolute;
+    top: 48%;
+    left: 0;
+    width: 100%;
+    height: 52%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.2) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   CAPA SOLAPA SUPERIOR (3D FLAP)
+   ========================================================================== */
+.envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transition: 
+        transform 0.6s cubic-bezier(0.25, 1, 0.5, 1) 0.4s, 
+        z-index 0s ease 0.6s;
+    z-index: 5; /* Por encima de todo cuando está cerrado */
+}
+
+.flap-inner {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: var(--burgundy-bright);
+    clip-path: polygon(0 0, 100% 0, 50% 52%);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    transform-style: preserve-3d;
+}
+
+.flap-inner::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   SELLO DE CERA DORADO (TRIGGER DE APERTURA)
+   ========================================================================== */
+.wax-seal {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 6;
+    background: radial-gradient(circle at 35% 35%, #ffd880 0%, #c49942 50%, #855f13 100%);
+    box-shadow: 
+        0 6px 15px rgba(0, 0, 0, 0.4), 
+        inset 0 -2px 6px rgba(0, 0, 0, 0.6), 
+        inset 0 3px 6px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+        box-shadow 0.3s ease, 
+        opacity 0.5s ease 0.2s, 
+        visibility 0.5s ease 0.2s;
+    outline: none;
+}
+
+.wax-seal:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 
+        0 10px 22px rgba(0, 0, 0, 0.5), 
+        0 0 12px rgba(223, 190, 122, 0.4);
+}
+
+.wax-seal:focus-visible {
+    box-shadow: 0 0 0 3px #ffffff, 0 0 15px var(--gold-light);
+}
+
+.seal-inner {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px dashed rgba(133, 95, 19, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 35%, #e0be6c 0%, #b89349 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.seal-symbol {
+    font-size: 1.8rem;
+    color: #4a0f12;
+    text-shadow: 0 1px 1px rgba(255,255,255,0.25);
+    user-select: none;
+    line-height: 1;
+}
+
+/* ==========================================================================
+   ESTADO ABIERTO (CLASES DINÁMICAS JS)
+   ========================================================================== */
+
+/* 1. Rotación del flap hacia arriba en 3D */
+.envelope-wrapper.is-open .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 1; /* Pasa al fondo para no solaparse con la carta */
+    transition: 
+        transform 0.6s cubic-bezier(0.25, 1, 0.5, 1) 0s, 
+        z-index 0s ease 0.2s;
+}
+
+/* 2. El Sello desaparece graciosamente */
+.envelope-wrapper.is-open .wax-seal {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: 
+        transform 0.4s ease 0s, 
+        opacity 0.4s ease 0s, 
+        visibility 0.4s ease 0s;
+}
+
+/* 3. Deslizamiento de la carta hacia arriba y reposicionamiento al frente */
+.envelope-wrapper.is-open .letter {
+    transform: translateY(-76%) scale(1.04);
+    z-index: 10; /* Se posiciona al frente del sobre */
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    
+    /* Configuración de transiciones coordinadas */
+    transition: 
+        transform 0.8s cubic-bezier(0.25, 1, 0.5, 1) 0.5s, 
+        z-index 0s ease 0.5s, 
+        box-shadow 0.6s ease 0.5s;
+}
+
+/* Mostrar botón de cerrar una vez desplegado */
+.envelope-wrapper.is-open .btn-close {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition: 
+        opacity 0.5s ease 1.1s, 
+        visibility 0.5s ease 1.1s, 
+        transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.1s;
+}
+
+/* Efecto de ensanchamiento/elevación al abrir de todo el contenedor de forma fluida */
+.envelope-wrapper.is-open {
+    transform: translateY(calc(var(--envelope-height) * 0.33)); /* Centra verticalmente el sobre desplazado y su carta */
+}
+
+/* ==========================================================================
+   PIE DE PÁGINA / TEXTO DE GUÍA
+   ========================================================================== */
+.app-footer {
+    margin-top: 2rem;
+    animation: fadeInUp 1s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.hint-text {
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    text-align: center;
+    position: relative;
+    padding-bottom: 6px;
+    font-weight: 400;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Animación sutil de respiración en el texto */
+.hint-text::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 25%;
+    width: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    animation: shineLine 3s infinite ease-in-out;
+}
+
+@keyframes shineLine {
+    0%, 100% { opacity: 0.3; transform: scaleX(0.8); }
+    50% { opacity: 1; transform: scaleX(1.1); }
+}
+
+/* ==========================================================================
+   ANIMACIONES CLAVE (KEYFRAMES)
+   ========================================================================== */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   DISEÑO RESPONSIVO (MOBILE FIRST SCALING)
+   ========================================================================== */
+@media (max-width: 550px) {
+    :root {
+        /* Encoger las dimensiones en pantallas móviles */
+        --envelope-width: 320px;
+        --envelope-height: 220px;
+    }
+
+    .app-container {
+        padding: 1.2rem;
+    }
+
+    .app-header {
+        margin-bottom: 1rem;
+    }
+
+    .letter-paper {
+        padding: 1.5rem 1.2rem 1.2rem 1.2rem;
+    }
+
+    .letter-signature {
+        margin-top: 1rem;
+    }
+
+    .signature-name {
+        font-size: clamp(1.2rem, 5vw, 1.4rem);
+    }
+
+    .wax-seal {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .seal-inner {
+        width: 38px;
+        height: 38px;
+    }
+
+    .seal-symbol {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-height: 700px) {
+    .app-header {
+        margin-bottom: 0.5rem;
+    }
+    
+    .app-footer {
+        margin-top: 1rem;
+    }
+}
+
+/* ==========================================================================
+   INTERACTIVIDAD DE PROPUESTA (MODAL & ESCAPADAS)
+   ========================================================================== */
+.proposal-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at 50% 50%, rgba(26, 8, 12, 0.95) 0%, rgba(6, 2, 3, 0.98) 100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.proposal-container.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.proposal-card {
+    position: relative;
+    width: min(420px, 90vw);
+    min-height: 300px;
+    background-color: var(--burgundy-dark);
+    border: 2px solid var(--gold-mid);
+    border-radius: 16px;
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.7),
+        0 0 30px rgba(143, 41, 53, 0.4),
+        inset 0 0 20px rgba(0, 0, 0, 0.6);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+    transform: scale(0.9);
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.proposal-container.is-visible .proposal-card {
+    transform: scale(1);
+}
+
+.proposal-step {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    animation: fadeInStep 0.5s ease forwards;
+}
+
+.proposal-step.active {
+    display: flex;
+}
+
+.proposal-text {
+    font-size: clamp(1.3rem, 4vw, 1.6rem);
+    color: #ffffff;
+    line-height: 1.4;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.proposal-question {
+    font-size: clamp(1.8rem, 5vw, 2.3rem);
+    color: var(--gold-bright);
+    margin-bottom: 2rem;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.6);
+}
+
+/* Botón de Siguiente con Corazón */
+.btn-next {
+    background: none;
+    border: none;
+    font-size: 3rem;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.2s ease;
+}
+
+.btn-next:hover {
+    transform: scale(1.15);
+}
+
+.heart-pulse {
+    display: inline-block;
+    animation: heartPulseAnim 1.2s infinite ease-in-out;
+}
+
+@keyframes heartPulseAnim {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* Botones de Sí / No */
+.proposal-buttons {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    min-height: 80px;
+}
+
+.btn-proposal {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+}
+
+.btn-yes {
+    background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-mid) 100%);
+    color: var(--burgundy-dark);
+    box-shadow: 0 4px 15px rgba(184, 147, 73, 0.4);
+    z-index: 10;
+}
+
+.btn-yes:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 6px 20px rgba(184, 147, 73, 0.6),
+        0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.btn-no {
+    background-color: var(--burgundy-light);
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    z-index: 10;
+}
+
+.btn-no.escaped {
+    position: absolute;
+    z-index: 100;
+    transition: top 0.15s cubic-bezier(0.25, 0.8, 0.25, 1), left 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+}
+
+/* Pantalla de éxito final */
+.proposal-success-title {
+    font-size: clamp(2rem, 6vw, 2.6rem);
+    color: var(--gold-bright);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.proposal-success-text {
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 1.5rem;
+}
+
+.success-hearts {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 1.8rem;
+}
+
+.success-hearts span {
+    animation: bounceHeart 1.5s infinite ease-in-out;
+}
+
+.success-hearts span:nth-child(2) { animation-delay: 0.2s; }
+.success-hearts span:nth-child(3) { animation-delay: 0.4s; }
+.success-hearts span:nth-child(4) { animation-delay: 0.6s; }
+
+@keyframes bounceHeart {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeInStep {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Clases de fuentes de utilidad */
+.font-sans { font-family: var(--font-sans); }
+.font-serif { font-family: var(--font-serif); }
+.font-hand { font-family: var(--font-hand); }
